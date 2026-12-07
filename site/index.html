@@ -319,6 +319,17 @@ html.embed #left,html.embed #tl,html.embed #tr,html.embed #mob,html.embed #zoom,
  body:has(#card.on) :is(#over,#ev,#cj,#sc){display:none}
  #ghud,#mhud{bottom:120px}#toast{bottom:120px}.gtut{bottom:124px}
 }
+/* бой на телефоне: компактная панель, нажатие — подробнее (07.12) */
+@media(pointer:coarse){
+ #cbHud{width:230px;padding:10px 12px;cursor:pointer}
+ #cbHud:not(.full) .cbrow.x{display:none}
+ #cbHud .ovhint{display:none}
+ #cbHud .kind span::after{content:' · подробнее ▾';color:rgba(255,255,255,.35)}
+ #cbHud.full .kind span::after{content:' · свернуть ▴'}
+ html[lang=en] #cbHud .kind span::after{content:' · more ▾'}html[lang=en] #cbHud.full .kind span::after{content:' · less ▴'}
+ #cbHud .cbrow{margin:3px 0}
+}
+@media(pointer:coarse) and (min-width:761px) and (max-height:520px){#cbHud{transform:scale(.8);transform-origin:top left;left:8px;top:8px}}
 @media(prefers-reduced-motion:reduce){#card.on{animation:none}}
 </style>
 </head>
@@ -390,7 +401,7 @@ html.embed #left,html.embed #tl,html.embed #tr,html.embed #mob,html.embed #zoom,
 </aside>
 <div id="gConj" class="gconj" hidden></div>
 <div id="cb"><div id="cbLabs"></div><div id="cbAim"></div><div id="cbCur"></div><div id="cbHit"></div>
- <div id="cbHud" class="glass" hidden><div class="kind"><span class="mute">Бой</span></div><div id="cbStats"></div><div class="ovhint">Мышь — нос корабля · ЛКМ — огонь · 1 пушка, 2 лазер, 3 сеть · G — увести пойманное · ПКМ или X — ракета · W/S — газ · A/D, R/F — вбок, вверх-вниз · Q/E — крен · Shift — форсаж · пробел — тормоз · V — инерция · Esc — пауза</div></div>
+ <div id="cbHud" class="glass" hidden onclick="if(matchMedia('(pointer:coarse)').matches)this.classList.toggle('full')"><div class="kind"><span class="mute">Бой</span></div><div id="cbStats"></div><div class="ovhint">Мышь — нос корабля · ЛКМ — огонь · 1 пушка, 2 лазер, 3 сеть · G — увести пойманное · ПКМ или X — ракета · W/S — газ · A/D, R/F — вбок, вверх-вниз · Q/E — крен · Shift — форсаж · пробел — тормоз · V — инерция · Esc — пауза</div></div>
  <div id="cbWarn" hidden></div><div id="cbMsg"></div>
  <div id="cbStart" class="glass cbmodal" hidden><div class="kind"><span class="mute">Режим</span></div><h2>Бой на орбите</h2>
   <p class="evtext">Летайте среди настоящих спутников и обломков из каталога и стреляйте прицельно: снаряд попадёт, только если навести на цель нос корабля (кружок прицела). Метки: <b style="color:#7fe0b0">зелёные</b> — работающие спутники, <b style="color:#ffb35c">оранжевые</b> — мёртвые и ступени, <b style="color:#ff8a7a">красные</b> — объекты с экипажем.</p>
@@ -2630,14 +2641,14 @@ function cbHud(PV,W_,L){const Wc=cv.clientWidth,Hc=cv.clientHeight,s=CB.ship;con
   el.className='cblab '+o.st;const nm=nameOf(o.i);const key=nm+'|'+Math.round(d/(d<1000?20:100))+'|'+o.hp;if(el._k!==key){el._k=key;el.innerHTML=`<i></i><b>${nm}</b><span>${{active:'работает',dead:'мёртвый',stage:'ступень',crew:'экипаж!'}[o.st]} · ${d<1000?Math.round(d)+' м':(d/1000).toFixed(1).replace('.',',')+' км'}</span>${o.hp<o.hpMax?`<u style="width:${o.hp/o.hpMax*100}%"></u>`:''}`}}
  for(;li<CB.labels.length;li++)CB.labels[li].style.display='none';
  const now=performance.now();if(now-(CB.hudT||0)>120){CB.hudT=now;const hp=Math.max(0,CB.hp);$('#cbStats').innerHTML=`<div class="cbrow"><span>Прочность</span><b style="color:${hp>60?'#8fe3b8':hp>30?'#ffd27a':'#ff8a7a'}">${Math.round(hp)}%</b></div><div class="gbar"><i style="width:${hp}%;background:${hp>60?'#5fd3a0':hp>30?'#ffc56a':'#ff6a55'}"></i></div>
-  <div class="cbrow"><span>Скорость</span><b>${Math.round(len(s.v))} м/с${len(s.v)>2?` <em style="color:var(--mute)">(вперёд ${Math.round(dot(s.v,s.F))})</em>`:''}</b></div><div class="cbrow"><span>Помощь в полёте (V)</span><b>${CB.assist?'вкл':'выкл — инерция'}</b></div><div class="cbw">${['gun','laser','net'].map((w,k)=>`<span class="${CB.wpn===w?'on':''}"><i>${k+1}</i>${['Пушка','Лазер','Сеть'][k]}<em>${w==='laser'?Math.round(CB.en)+'%':w==='net'?'×'+CB.nets:''}</em></span>`).join('')}</div>
+  <div class="cbrow x"><span>Скорость</span><b>${Math.round(len(s.v))} м/с${len(s.v)>2?` <em style="color:var(--mute)">(вперёд ${Math.round(dot(s.v,s.F))})</em>`:''}</b></div><div class="cbrow x"><span>Помощь в полёте (V)</span><b>${CB.assist?'вкл':'выкл — инерция'}</b></div><div class="cbw">${['gun','laser','net'].map((w,k)=>`<span class="${CB.wpn===w?'on':''}"><i>${k+1}</i>${['Пушка','Лазер','Сеть'][k]}<em>${w==='laser'?Math.round(CB.en)+'%':w==='net'?'×'+CB.nets:''}</em></span>`).join('')}</div>
   <div class="cbrow"><span>Нагрев${CB.hot?' — <b style="color:#ff8a7a">перегрев</b>':''}</span><b style="color:${CB.heat<60?'#8fe3b8':CB.heat<85?'#ffd27a':'#ff8a7a'}">${Math.round(CB.heat)}%</b></div><div class="gbar"><i style="width:${Math.min(100,CB.heat)}%;background:${CB.heat<60?'#5fd3a0':CB.heat<85?'#ffc56a':'#ff6a55'}"></i></div>
-  <div class="cbrow"><span>Питание</span><b>${CB.shade?'<span style="color:#9ecbff">тень Земли · зарядка ×0,3</span>':'солнце'}</b></div>
+  <div class="cbrow x"><span>Питание</span><b>${CB.shade?'<span style="color:#9ecbff">тень Земли · зарядка ×0,3</span>':'солнце'}</b></div>
   ${CB.tow&&!CB.tow.dead?`<div class="cbrow" style="color:#ffd27a"><span>На тросе: ${CB.tow.k==='sat'?nameOf(CB.tow.i):'обломок'}</span><b>G — увести</b></div>`:''}
-  ${CB.def?`<div class="cbrow"><span>Угроза</span><b>${Math.min(CB.def.n,CB.def.total)} из ${CB.def.total}</b></div><div class="cbrow"><span>Отведено / попаданий</span><b><span style="color:#8fe3b8">${CB.def.saved}</span> / <span style="color:#ff8a7a">${CB.def.hits}</span></b></div>${(()=>{const T=CB.objs.find(o=>o.st==='crew');return T?`<div class="cbrow"><span>Прочность «${nameOf(T.i)}»</span><b>${Math.max(0,Math.round(T.hp/T.hpMax*100))}%</b></div>`:''})()}`:''}
+  ${CB.def?`<div class="cbrow"><span>Угроза</span><b>${Math.min(CB.def.n,CB.def.total)} из ${CB.def.total}</b></div><div class="cbrow x"><span>Отведено / попаданий</span><b><span style="color:#8fe3b8">${CB.def.saved}</span> / <span style="color:#ff8a7a">${CB.def.hits}</span></b></div>${(()=>{const T=CB.objs.find(o=>o.st==='crew');return T?`<div class="cbrow"><span>Прочность «${nameOf(T.i)}»</span><b>${Math.max(0,Math.round(T.hp/T.hpMax*100))}%</b></div>`:''})()}`:''}
   <div class="cbrow"><span>Ракеты (ПКМ)</span><b>${'▮'.repeat(CB.rk)}<em>${'▮'.repeat(CB_RK-CB.rk)}</em></b></div>
-  <div class="cbrow"><span>Убрано с орбиты</span><b style="color:#8fe3b8">${CB.cleared}${CB.clearedKg?' · '+fmt(CB.clearedKg)+' кг':''}</b></div><div class="cbrow"><span>Сбито</span><b>${CB.kills}</b></div><div class="cbrow"><span>Новых обломков от вас</span><b style="color:#ff9a7a">${fmt(CB.newDeb)}</b></div><div class="cbrow"><span>Снарядов улетело на орбиту</span><b>${fmt(CB.shells)}</b></div>
-  <div class="cbrow"><span>Здоровье орбиты</span><b>${Math.round(KES.health)}%</b></div>`;$('#cbHit').style.opacity=Math.max(0,1-(now-CB.hitT)/600)}}
+  <div class="cbrow x"><span>Убрано с орбиты</span><b style="color:#8fe3b8">${CB.cleared}${CB.clearedKg?' · '+fmt(CB.clearedKg)+' кг':''}</b></div><div class="cbrow x"><span>Сбито</span><b>${CB.kills}</b></div><div class="cbrow x"><span>Новых обломков от вас</span><b style="color:#ff9a7a">${fmt(CB.newDeb)}</b></div><div class="cbrow x"><span>Снарядов улетело на орбиту</span><b>${fmt(CB.shells)}</b></div>
+  <div class="cbrow x"><span>Здоровье орбиты</span><b>${Math.round(KES.health)}%</b></div>`;$('#cbHit').style.opacity=Math.max(0,1-(now-CB.hitT)/600)}}
 // ввод в режиме боя (перехватываем раньше обработчиков глобуса)
 addEventListener('pointermove',e=>{if(!CB.on||(e.pointerType==='touch'&&TP.mode))return;const r=cv.getBoundingClientRect();CB.mx=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width/2)));CB.my=Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height/2)));const c=$('#cbCur');c.style.transform=`translate(${e.clientX}px,${e.clientY}px)`},true);
 addEventListener('pointerdown',e=>{if(!CB.on||e.target!==cv)return;e.stopImmediatePropagation();e.preventDefault();if(CB.ph!=='fly')return;if(e.button===2)cbFire('rk');else if(e.button===0){if(CB.wpn==='net')cbFire('net');else{CB.fire=true;if(CB.wpn==='gun')cbFire('gun')}}},true);
