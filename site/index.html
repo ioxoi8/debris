@@ -2288,7 +2288,7 @@ function cjTick(now){if(!CJ.open||!CJ.ev||now-CJ.ui<150)return;CJ.ui=now;cjLive(
 const TP={touch:matchMedia('(pointer: coarse)').matches,mode:'',jx:0,jy:0,jid:null,held:new Set()};
 function tpKey(type,code){dispatchEvent(new KeyboardEvent(type,{code,key:code==='Space'?' ':code.startsWith('Digit')?code.slice(5):'',bubbles:true}))}
 function tpRelease(){for(const c of TP.held)tpKey('keyup',c);TP.held.clear();TP.jid=null;TP.jx=TP.jy=0;$('#tpKnob').style.transform='';if(CB.on){CB.mx=CB.my=0;CB.fire=false}}
-function tpRender(){const cb=TP.mode==='cb';const B=cb?[['KeyW','Газ','h'],['KeyS','Назад','h'],['fire','Огонь','f'],['KeyX','Ракета'],['wpn','Оружие'],['Escape','Пауза']]:[['KeyR','Вверх','h'],['KeyF','Вниз','h'],['Space','Тормоз','h'],['KeyT','Синхр.'],['KeyC','Камера']];
+function tpRender(){const cb=TP.mode==='cb';const B=cb?[['KeyW','Газ','h'],['KeyS','Назад','h'],['fire','Огонь','f'],['KeyX','Ракета'],['wpn','Оружие'],['Escape','Пауза']]:[['KeyR','Вверх','h'],['KeyF','Вниз','h'],['Space','Тормоз','h'],['KeyT','Синхр.'],['KeyC','Камера'],['gexit',LANG==='en'?'Exit':'Выход']];
  $('#tpBtns').innerHTML=B.map(b=>`<button data-tp="${b[0]}"${b[2]?` data-h="${b[2]}"`:''}${b[2]==='f'?' class="fire"':''}>${b[1]}</button>`).join('');$('#tpJoyL').textContent=cb?'курс':'тяга'}
 function tpTick(){const m=!TP.touch?'':CB.on&&CB.ph==='fly'?'cb':G.on&&G.ph==='prox'&&!CB.on&&!G.gone?'g':'';
  if(m!==TP.mode){tpRelease();TP.mode=m;$('#tpad').hidden=!m;document.body.classList.toggle('tpon',!!m);if(m)tpRender();if(m==='g')setTimeout(()=>{const t=document.querySelector('#game .gtools'),g=$('#game');if(t&&g)g.scrollTop=Math.max(0,t.closest('.ovsec').offsetTop-8)},60)}
@@ -2302,6 +2302,7 @@ function tpTick(){const m=!TP.touch?'':CB.on&&CB.ph==='fly'?'cb':G.on&&G.ph==='p
  const bt=$('#tpBtns');
  bt.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tp]');if(!b)return;e.preventDefault();b.setPointerCapture(e.pointerId);const c=b.dataset.tp;b.classList.add('on');
   if(c==='fire'){CB.fire=true;if(CB.wpn==='net')cbFire('net');else if(CB.wpn==='gun')cbFire('gun');return}
+  if(c==='gexit'){b.classList.remove('on');if(b.dataset.arm){delete b.dataset.arm;gameStop()}else{b.dataset.arm=1;b.textContent=LANG==='en'?'Sure?':'Точно выйти?';setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=LANG==='en'?'Exit':'Выход'}},2500)}return}
   if(c==='wpn'){const w=['gun','laser','net'],n=(w.indexOf(CB.wpn)+1)%3;tpKey('keydown','Digit'+(n+1));tpKey('keyup','Digit'+(n+1));return}
   tpKey('keydown',c);if(b.dataset.h)TP.held.add(c);else tpKey('keyup',c)});
  const up=e=>{const b=e.target.closest('[data-tp]');if(!b)return;b.classList.remove('on');const c=b.dataset.tp;if(c==='fire'){CB.fire=false;return}if(b.dataset.h&&TP.held.has(c)){TP.held.delete(c);tpKey('keyup',c)}};
