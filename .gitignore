@@ -1,0 +1,22 @@
+# сырые данные скачиваются заново при каждом обновлении
+data/*.tsv
+data/gp/
+data/tmp/
+# логин Space-Track и его данные — только на вашем компьютере, в репозиторий не попадают
+data/spacetrack*
+data/wiki_cache.json
+site/data/wiki/
+# промежуточные файлы сборки
+site/data/objects.bin
+site/data/names.tsv
+# страницы для поисковиков пересобираются при каждом обновлении
+site/sat/
+site/g/
+site/iss/
+site/catalog.html
+site/sitemap.xml
+site/pages.css
+site/robots.txt
+_site/
+__pycache__/
+*.pyc

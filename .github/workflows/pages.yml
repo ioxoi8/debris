@@ -1,0 +1,74 @@
+# Debris Globe: раз в сутки свежие данные (GCAT, CelesTrak, запуски, сближения, сход с орбиты) и публикация на GitHub Pages.
+# Space-Track здесь НЕ используется: его правила запрещают выкладывать данные в открытый доступ.
+# Включение: Settings → Pages → Source: «GitHub Actions». Ручной запуск: Actions → «Обновить и опубликовать» → Run workflow.
+name: Обновить и опубликовать
+
+on:
+  schedule:
+    - cron: '17 2 * * *'     # каждый день в 05:17 МСК (UTC+3)
+  workflow_dispatch:
+    inputs:
+      telegram:
+        description: 'Отправить сводку в Telegram'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Библиотеки для расчёта сближений
+        run: pip install numpy scipy sgp4
+      - name: Номер недели (для кэша описаний из Википедии)
+        id: week
+        run: echo "w=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Кэш описаний из Википедии (обновляется раз в неделю)
+        uses: actions/cache@v4
+        with:
+          path: data/wiki_cache.json
+          key: wiki-${{ steps.week.outputs.w }}
+          restore-keys: wiki-
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Свежие данные и сборка (без Space-Track)
+        run: python deploy/update_data.py --no-spacetrack --web _site
+      - name: Адрес сайта в превью ссылок и для поисковиков
+        run: python deploy/site_meta.py _site "${{ steps.pages.outputs.base_url }}"
+      # Сводка в Telegram — только по расписанию (раз в день) или по галочке при ручном запуске.
+      # Нужны секреты TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID (Settings → Secrets and variables → Actions); без них шаг пропускается.
+      - name: Сводка в Telegram
+        if: github.event_name == 'schedule' || inputs.telegram
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python deploy/telegram_post.py "${{ steps.pages.outputs.base_url }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
