@@ -230,7 +230,7 @@ body.iv :is(#card,#zoom,#tip){display:none!important}
 #game{position:fixed;right:16px;top:76px;width:360px;max-height:calc(100% - 290px);overflow:auto;z-index:3;padding:18px;display:none;scrollbar-width:thin}#game.on{display:block;animation:lens .35s cubic-bezier(.2,.8,.2,1)}
 #game .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:10px;color:var(--mute);font-size:22px}#game h2{font-size:22px;font-weight:500;margin:4px 40px 2px 0}
 .gbar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb35c,#7fd6ff)}
-.gtools{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.gtools button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:12px;min-height:64px}
+.gtools{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:4px;margin-top:8px}.gtools button{min-width:0;overflow-wrap:anywhere;hyphens:auto}.gtools button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:12px;min-height:64px}
 .gtools button b{font-size:11px;color:var(--mute);font-weight:500}.gtools button small{font-size:10px;color:#9be7c4;line-height:1.15;text-align:center}.gtools button.off{opacity:.55}.gtools button.off small{color:var(--mute)}.gtools button.rk{border-color:rgba(255,110,90,.45)}
 .glog{font-size:12.5px;color:#c9d1de;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}.glog.good{color:#8fe3b8}.glog.bad{color:#ff9a8a}
 body.gameon #card,body.gameon #mhud,body.gameon #zoom{display:none!important}
@@ -306,7 +306,7 @@ html.embed #left,html.embed #tl,html.embed #tr,html.embed #mob,html.embed #zoom,
  #tl{height:112px;grid-template-columns:84px minmax(0,1fr);padding:8px 10px}
  #card,#over,#ev,#cj,#sc,#fc,#game{bottom:128px}
  #ghud{bottom:calc(128px + 44vh + 8px)}
- body.gameon.tpon #game{bottom:168px}
+ body.gameon.tpon #game{bottom:212px}
 }
 @media(min-width:761px) and (max-height:520px){
  #left{left:8px;top:8px;width:300px;max-height:calc(100% - 128px)}
@@ -331,6 +331,12 @@ html.embed #left,html.embed #tl,html.embed #tr,html.embed #mob,html.embed #zoom,
 }
 @media(pointer:coarse) and (min-width:761px) and (max-height:520px){#cbHud{transform:scale(.8);transform-origin:top left;left:8px;top:8px}}
 #cbStart .cbar{display:grid;grid-template-columns:1fr 1fr}#cbStart .cbar [data-cb=exit]{grid-column:1/-1}#cbStart .cbar .btn{white-space:normal;line-height:1.25;min-height:44px}
+@media(min-width:761px) and (max-height:520px){
+ body.gameon.tpon :is(#left,#tl,#tr){display:none!important}
+ body.gameon.tpon #ghud{top:8px;bottom:auto;left:336px;right:8px;transform:none;flex-wrap:wrap;justify-content:space-around;gap:4px 12px;padding:6px 10px;font-size:11px}
+ body.gameon.tpon #ghud b{font-size:14px}body.gameon.tpon #ghud span.mute{display:none}
+ body.gameon.tpon #game{left:8px;right:auto;top:8px;bottom:auto;width:320px;max-height:calc(100% - 172px);padding:10px 12px}
+}
 @media(prefers-reduced-motion:reduce){#card.on{animation:none}}
 </style>
 </head>
@@ -2707,11 +2713,14 @@ const emptyVao=gl.createVertexArray();
 let last=performance.now(),started=false;
 let shiftCache=null,shiftT=0;
 function viewShift(){const now=performance.now();if(shiftCache&&now-shiftT<300)return shiftCache;shiftT=now;
- const w=cv.clientWidth,h=cv.clientHeight,mob=w<=760;const L=$('#left').getBoundingClientRect(),TL=$('#tl').getBoundingClientRect(),TR=$('#tr').getBoundingClientRect(),C=card.getBoundingClientRect();
- let x0=0,x1=w,y0=0,y1=TL.top;
- const OVP=$('#over').classList.contains('on')?$('#over'):$('#game').classList.contains('on')?$('#game'):$('#fc').classList.contains('on')?$('#fc'):$('#cj').classList.contains('on')?$('#cj'):$('#sc').classList.contains('on')?$('#sc'):$('#ev'),ovOn=OVP.classList.contains('on'),O2=OVP.getBoundingClientRect();
- const cOn=card.classList.contains('on')&&C.width>0;
- if(mob){y0=L.bottom;y1=Math.min(TR.top,cOn?C.top:ovOn?O2.top:1e9)}else{x0=L.right;if(cOn)x1=C.left;if(ovOn)x1=Math.min(x1,O2.left)}
+ const w=cv.clientWidth,h=cv.clientHeight,mob=w<=760;const R=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0?r:null};
+ const L=R($('#left')),TL=R($('#tl')),TR=R($('#tr')),C=R(card),GH=document.body.classList.contains('tpon')?R($('#ghud')):null;
+ let x0=0,x1=w,y0=0,y1=TL?TL.top:h;
+ const OVP=$('#over').classList.contains('on')?$('#over'):$('#game').classList.contains('on')?$('#game'):$('#fc').classList.contains('on')?$('#fc'):$('#cj').classList.contains('on')?$('#cj'):$('#sc').classList.contains('on')?$('#sc'):$('#ev'),O2=OVP.classList.contains('on')?R(OVP):null;
+ const cOn=card.classList.contains('on')&&C;
+ if(mob){y0=L?L.bottom:0;if(GH)y0=Math.max(y0,GH.bottom);y1=Math.min(TR?TR.top:y1,cOn?C.top:O2?O2.top:1e9)}
+ else{x0=L?L.right:0;if(cOn)x1=C.left;if(O2){if(O2.right<w/2)x0=Math.max(x0,O2.right);else x1=Math.min(x1,O2.left)}if(GH&&GH.bottom<h/2)y0=Math.max(y0,GH.bottom)}
+ if(y1-y0<80){y0=0;y1=h}if(x1-x0<80){x0=0;x1=w}
  const cx=(x0+x1)/2,cy=(y0+y1)/2;shiftCache=[(cx-w/2)/w*2*0.85,(h/2-cy)/h*2*0.85];return shiftCache}
 function baseDist(){const a=cv.clientWidth/Math.max(1,cv.clientHeight);return 4.3*(a<1?Math.min(1.9,0.95/a):1)}
 let clockT=0;
