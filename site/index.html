@@ -330,6 +330,7 @@ html.embed #left,html.embed #tl,html.embed #tr,html.embed #mob,html.embed #zoom,
  #cbHud .cbrow{margin:3px 0}
 }
 @media(pointer:coarse) and (min-width:761px) and (max-height:520px){#cbHud{transform:scale(.8);transform-origin:top left;left:8px;top:8px}}
+#cbStart .cbar{display:grid;grid-template-columns:1fr 1fr}#cbStart .cbar [data-cb=exit]{grid-column:1/-1}#cbStart .cbar .btn{white-space:normal;line-height:1.25;min-height:44px}
 @media(prefers-reduced-motion:reduce){#card.on{animation:none}}
 </style>
 </head>
@@ -407,7 +408,7 @@ html.embed #left,html.embed #tl,html.embed #tr,html.embed #mob,html.embed #zoom,
   <p class="evtext">Летайте среди настоящих спутников и обломков из каталога и стреляйте прицельно: снаряд попадёт, только если навести на цель нос корабля (кружок прицела). Метки: <b style="color:#7fe0b0">зелёные</b> — работающие спутники, <b style="color:#ffb35c">оранжевые</b> — мёртвые и ступени, <b style="color:#ff8a7a">красные</b> — объекты с экипажем.</p>
   <p class="evtext">Каждое попадание создаёт новые обломки, они остаются на арене и могут попасть в вас. Сбитый спутник — это облако, которое вы увидите на глобусе, и карточка с последствиями.</p>
   <div class="ovhint">Условности игры: объекты собраны рядом и движутся медленно. В реальности между ними километры, а встречные обломки летят со скоростью до 15 км/с — их невозможно увидеть.</div>
-  <div class="btns" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-cb="grave">Кладбище спутников, 800 км</button><button class="btn" data-cb="iss">Орбита МКС, 420 км</button><button class="btn" data-cb="def" style="border-color:rgba(127,224,176,.5)">Защитник МКС</button><button class="btn" data-cb="slk" style="border-color:rgba(127,224,176,.5)">Защитник: партия Starlink</button><button class="btn" data-cb="exit">Назад</button></div></div>
+  <div class="btns cbar" style="margin-top:12px"><button class="btn pri" data-cb="grave">Кладбище спутников, 800 км</button><button class="btn" data-cb="iss">Орбита МКС, 420 км</button><button class="btn" data-cb="def" style="border-color:rgba(127,224,176,.5)">Защитник МКС</button><button class="btn" data-cb="slk" style="border-color:rgba(127,224,176,.5)">Защитник: партия Starlink</button><button class="btn" data-cb="exit">Назад</button></div></div>
  <div id="cbPause" class="glass cbmodal" hidden><h2>Пауза</h2><div class="btns" style="margin-top:10px"><button class="btn pri" data-cb="resume">Продолжить</button><button class="btn" data-cb="exit">Выйти из боя</button></div><div class="btns" style="margin-top:8px"><button class="btn sndb" aria-label="Звук">Звук</button></div></div>
  <aside id="cbCard" class="glass cbmodal" hidden></aside></div><div id="gTut" class="glass gtut" hidden><span></span><button id="gTutX">Пропустить обучение</button></div>
 <aside id="ev" class="glass" aria-label="Крупнейшие разрушения на орбите">
@@ -2492,8 +2493,8 @@ function cbStart(arena){CB.arena=arena;const isI=arena!=='grave',isD=arena==='de
  const r=rng(5);for(let k=0;k<(isD?110:230);k++){cbAddDeb([0,0,0],[0,0,0],.7+r()*1.2,k);cbSpawnAmbient(CB.objs[CB.objs.length-1]);CB.objs[CB.objs.length-1].p=add(CB.ship.p,scl(cbRand3(Math.random),60+Math.pow(Math.random(),.7)*CB_R*.9))}
  document.body.classList.add('combat');$('#cbStart').hidden=true;$('#cbCard').hidden=true;$('#cbHud').hidden=false;cam.fly=null;
  cbToast(arena==='slk'?'Свежая партия Starlink поднимается на рабочую орбиту и проходит облако обломков. Отводите угрозы лазером (2) или ловите сетью (3) — осколки от стрельбы полетят дальше.':arena==='def'?'Защитите МКС: к ней будут лететь обломки. Лазер (2) отводит их, сеть (3) ловит. Стрелять — плохая идея: осколки полетят дальше.':isI?'Орбита МКС, 420 км. Станция впереди — не попадите в неё!':'Высота 800 км — здесь больше всего мёртвых спутников и ступеней.')}
-function cbOpen(){G.mode='combat';document.body.classList.add('combat');CB.on=true;CB.ph='start';$('#cbStart').hidden=false;$('#cbHud').hidden=true;$('#cbCard').hidden=true;if(S.sel>=0)deselect()}
-function cbStop(){CB.on=false;CB.ph='start';document.body.classList.remove('combat');S.spd=1;sndEngine(0);G.mode='free';CB.objs=[];CB.shots=[];if(S.sel>=0)deselect();unfollow();cam.target=[0,0,0];cam.tdist=baseDist();cam.dist=Math.max(cam.dist,1.2);gameUi(true)}
+function cbOpen(){G.mode='combat';document.body.classList.add('combat');CB.on=true;CB.ph='start';$('#cbPause').hidden=true;$('#cbMsg').innerHTML='';$('#cbStart').hidden=false;$('#cbHud').hidden=true;$('#cbCard').hidden=true;if(S.sel>=0)deselect()}
+function cbStop(){CB.on=false;CB.ph='start';$('#cbPause').hidden=true;document.body.classList.remove('combat');S.spd=1;sndEngine(0);G.mode='free';CB.objs=[];CB.shots=[];if(S.sel>=0)deselect();unfollow();cam.target=[0,0,0];cam.tdist=baseDist();cam.dist=Math.max(cam.dist,1.2);gameUi(true)}
 function cbToast(t){const el=$('#cbMsg');el.textContent=t;el.style.opacity=1;clearTimeout(cbToast.h);cbToast.h=setTimeout(()=>el.style.opacity=0,4200)}
 function cbFire(kind){const s=CB.ship,now=performance.now();if(CB.ph!=='fly')return;
  if(CB.hot&&kind!=='net'){if(now-(CB.hotMsg||0)>1500){CB.hotMsg=now;cbToast('Перегрев: ждите, пока радиаторы остынут ('+Math.round(CB.heat)+'%).')}return}
