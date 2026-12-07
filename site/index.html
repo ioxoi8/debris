@@ -289,6 +289,36 @@ html.embed #left,html.embed #tl,html.embed #tr,html.embed #mob,html.embed #zoom,
  #zoom{display:none}
  .chartwrap .lg{display:none}
 }
+/* телефоны: компактная раскладка (07.12) */
+@media(max-width:760px),(max-height:520px){
+ #left .sbwrap{display:flex;overflow-x:auto;gap:6px;margin:8px -12px 0;padding:0 12px 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 32px),transparent)}
+ #left .sbwrap::-webkit-scrollbar,#tr::-webkit-scrollbar{display:none}
+ #left .sbwrap .sidebtns{display:contents}
+ #left .sbwrap .ovopen{flex:none;width:auto;margin:0!important;min-height:36px;padding:6px 11px;font-size:12.5px;gap:6px;white-space:nowrap}
+ #left .sbwrap .ovopen small{display:none}
+ #left .counter{margin-top:6px}#left .big{font-size:28px}
+ #tr{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#tr>*{flex:none}
+ #tl .chartwrap .lg,#tl .yr select{display:none}
+ .yr .big{font-size:24px}.play{width:40px;height:40px}
+}
+@media(max-width:760px){
+ #tr{bottom:128px}
+ #tl{height:112px;grid-template-columns:84px minmax(0,1fr);padding:8px 10px}
+ #card,#over,#ev,#cj,#sc,#fc,#game{bottom:128px}
+ #ghud{bottom:calc(128px + 44vh + 8px)}
+ body.gameon.tpon #game{bottom:168px}
+}
+@media(min-width:761px) and (max-height:520px){
+ #left{left:8px;top:8px;width:300px;max-height:calc(100% - 128px)}
+ #left .head{padding:12px}#left .body{padding:0 12px 12px}
+ #tr{top:8px;left:316px;right:8px}#tr .q{display:none}#tr .seg button{padding:6px 9px}
+ #tl{left:8px;right:8px;bottom:8px;height:104px;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 12px}
+ #zoom{display:none}
+ #card,#over,#ev,#cj,#sc,#fc,#game{right:8px;top:60px;max-height:calc(100% - 180px)}
+ body.ov #card{right:8px}
+ body:has(#card.on) :is(#over,#ev,#cj,#sc){display:none}
+ #ghud,#mhud{bottom:120px}#toast{bottom:120px}.gtut{bottom:124px}
+}
 @media(prefers-reduced-motion:reduce){#card.on{animation:none}}
 </style>
 </head>
